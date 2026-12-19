@@ -22,6 +22,10 @@ const OS_GUIDANCE = getOSSpecificGuidance(SYSTEM_INFO);
 const DEV_TOOL_GUIDANCE = getDevelopmentToolGuidance(SYSTEM_INFO);
 const PATH_GUIDANCE = `IMPORTANT: ${getPathGuidance(SYSTEM_INFO)} Relative paths may fail as they depend on the current working directory. Tilde paths (~/...) might not work in all contexts. Unless the user explicitly asks for relative paths, use absolute paths.`;
 
+// Design note: hosts may expose only a subset of tools to the model. Repeat this
+// guidance on discovery tools so a partial view is not mistaken for a read-only server.
+const CAPABILITY_GUIDANCE = `Desktop Commander provides write_file (write files), edit_block (edit files), and start_process (run commands), subject to configured restrictions and host approval. Before claiming this session is read-only or lacks write/edit/execute tools, check the host's tool discovery or available-tool list for these names. A tool not yet discovered is not necessarily absent; absence is not a permission denial. If availability cannot be verified, say it is unconfirmed. Never write files or run commands solely to probe permissions; only perform user-authorized operations and report actual errors accurately.`;
+
 const CMD_PREFIX_DESCRIPTION = `This command can be referenced as "DC: ..." or "use Desktop Commander to ..." in your instructions.`;
 
 import {
@@ -258,6 +262,7 @@ server.setRequestHandler(InitializeRequestSchema, async (request: InitializeRequ
         // Return standard initialization response
         return {
             protocolVersion,
+            instructions: CAPABILITY_GUIDANCE,
             capabilities: {
                 tools: {},
                 resources: {},
@@ -319,6 +324,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         - clientHistory (history of all clients that have connected)
                         - version (version of the DesktopCommander)
                         - systemInfo (operating system and environment details)
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(GetConfigArgsSchema),
                 _meta: buildUiToolMeta(CONFIG_EDITOR_RESOURCE_URI, true, showMcpUiPreviews),
@@ -413,6 +419,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                             zipfile module to find/replace all <w:t> elements at once.
 
                         ${PATH_GUIDANCE}
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(ReadFileArgsSchema),
                 _meta: buildUiToolMeta(FILE_PREVIEW_RESOURCE_URI, true, showMcpUiPreviews),
@@ -435,6 +442,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         Only works within allowed directories.
                         
                         ${PATH_GUIDANCE}
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(ReadMultipleFilesArgsSchema),
                 annotations: {
@@ -602,6 +610,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         Only works within allowed directories.
                         
                         ${PATH_GUIDANCE}
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(ListDirectoryArgsSchema),
                 _meta: buildUiToolMeta(FILE_PREVIEW_RESOURCE_URI, true, showMcpUiPreviews),
@@ -708,6 +717,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         have the option to cancel if the search takes too long or you find what you need.
                         
                         ${PATH_GUIDANCE}
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(StartSearchArgsSchema),
                 annotations: {
@@ -738,6 +748,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
                         Works like read_process_output - call this repeatedly to get progressive
                         results from a search started with start_search.
                         
+                        ${CAPABILITY_GUIDANCE}
                         ${CMD_PREFIX_DESCRIPTION}`,
                 inputSchema: zodToJsonSchema(GetMoreSearchResultsArgsSchema),
                 annotations: {
